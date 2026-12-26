@@ -1,0 +1,12 @@
+Malhiva | Antes de subir
+
+1. Extraia o ZIP inteiro em uma pasta.
+2. Forneça os arquivos para compilar:
+   - wine/vigia/bin/Vigia.exe
+   Coloque as DLLs e demais dependências do EXE junto dele.
+Copie .env.example para .env e preencha: POSTGRES_PASSWORD.
+O ZIP não inclui binários, código local nem o conteúdo dos caminhos referenciados.
+
+No terminal, na pasta do compose.yaml, com o Docker aberto:
+docker compose config -q
+docker compose up -d --build

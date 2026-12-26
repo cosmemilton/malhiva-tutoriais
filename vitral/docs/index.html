@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitral: documentação da API</title>
+  <meta name="description" content="Uma API que recebe um nome e devolve um vitral desenhado só para ele.">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="vitral.js"></script>
+</head>
+<body>
+  <div class="clarao" aria-hidden="true"></div>
+
+  <header class="topo">
+    <a class="marca" href="#inicio"><img src="icone.svg" alt="" width="30" height="30">Vitral</a>
+    <nav aria-label="Seções">
+      <a href="#pedir">Pedir</a>
+      <a href="#acompanhar">Acompanhar</a>
+      <a href="#baixar">Baixar</a>
+      <a href="#fila">Fila cheia</a>
+    </nav>
+    <p class="saude" role="status"><i></i><span>procurando a API</span></p>
+  </header>
+
+  <main>
+    <section class="abertura" id="inicio">
+      <div>
+        <h1>Cada nome tem o seu vitral.</h1>
+        <p class="lead">Uma API que recebe um nome e devolve uma rosácea desenhada só para ele. O mesmo nome sempre gera o mesmo desenho.</p>
+
+        <form class="pedido">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Escreva um nome" required>
+          <button>Pedir vitral</button>
+        </form>
+
+        <div class="andamento" data-estado="vazio">
+          <ol>
+            <li data-passo="na fila">Na fila</li>
+            <li data-passo="desenhando">Desenhando</li>
+            <li data-passo="pronto">Pronto</li>
+          </ol>
+          <p class="tempo" role="status"><strong></strong> <span>O tempo da resposta aparece aqui.</span></p>
+        </div>
+
+        <ol class="chamadas" aria-label="Chamadas feitas à API"></ol>
+      </div>
+
+      <figure class="janela" data-estado="vazia"></figure>
+    </section>
+
+    <section class="rotas" aria-label="Rotas da API">
+      <header>
+        <h2>Três rotas, e só.</h2>
+        <div class="linguagens" role="group" aria-label="Linguagem dos exemplos"></div>
+      </header>
+
+      <article id="pedir">
+        <div>
+          <h3><b class="post">POST</b> /vitrais</h3>
+          <p>Pede um vitral. A resposta chega na hora, com o <code>id</code> do pedido, e o desenho entra na fila.</p>
+          <dl>
+            <dt>nome <i>texto, obrigatório</i></dt>
+            <dd>Até 40 letras. Acentos e maiúsculas não mudam o desenho.</dd>
+          </dl>
+          <ul class="respostas">
+            <li><b>202</b> entrou na fila</li>
+            <li><b>200</b> já estava pronto, no cache</li>
+            <li><b>422</b> nome vazio ou longo demais</li>
+          </ul>
+        </div>
+        <pre data-exemplo="pedir"></pre>
+      </article>
+
+      <article id="acompanhar">
+        <div>
+          <h3><b>GET</b> /vitrais/{id}</h3>
+          <p>Diz em que pé está o pedido: <em>na fila</em>, <em>desenhando</em> ou <em>pronto</em>. Pergunte de novo até ficar pronto.</p>
+          <dl>
+            <dt>desenhista <i>texto</i></dt>
+            <dd>O contêiner que pegou o pedido.</dd>
+            <dt>segundos <i>número</i></dt>
+            <dd>Quanto tempo o desenho levou.</dd>
+          </dl>
+        </div>
+        <pre data-exemplo="acompanhar"></pre>
+      </article>
+
+      <article id="baixar">
+        <div>
+          <h3><b>GET</b> /vitrais/{id}.png</h3>
+          <p>Entrega a imagem: um PNG de 1200 por 1200, com fundo transparente. Ela fica guardada por uma hora. Depois disso, é só pedir de novo, e o desenho volta igual.</p>
+        </div>
+        <pre data-exemplo="baixar"></pre>
+      </article>
+    </section>
+
+    <section class="fila" id="fila">
+      <header>
+        <div>
+          <h2>E se chegarem doze de uma vez?</h2>
+          <p>Cada desenhista faz um vitral por vez, em uns dois segundos. Os outros pedidos esperam na fila.</p>
+        </div>
+        <button type="button">Pedir 12 vitrais</button>
+        <p class="placar" role="status"><strong>0,0 s</strong> <span>nenhum pedido ainda</span></p>
+      </header>
+      <div class="painel"></div>
+      <p class="dica">Para ter mais gente trabalhando, mude no Malhiva o campo <code>Réplicas</code></p>
+    </section>
+  </main>
+
+  <footer>
+    Projeto da aula 03 do <a href="https://malhiva.com.br">Malhiva</a>. API em Python, desenhista em Rust, pedidos no Postgres e imagens no Redis.
+  </footer>
+</body>
+</html>

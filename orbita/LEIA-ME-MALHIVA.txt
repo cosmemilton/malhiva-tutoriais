@@ -1,0 +1,10 @@
+Malhiva | Antes de subir
+
+1. Extraia o ZIP inteiro em uma pasta.
+2. Forneça os arquivos para compilar:
+   - ./ (código do projeto)
+O ZIP não inclui binários, código local nem o conteúdo dos caminhos referenciados.
+
+No terminal, na pasta do compose.yaml, com o Docker aberto:
+docker compose config -q
+docker compose up -d --build

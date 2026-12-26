@@ -1,0 +1,109 @@
+services:
+  api:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./servidor
+      dockerfile: Dockerfile.malhiva.api
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      montagem:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+  bilheteiro:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./servidor
+      dockerfile: Dockerfile.malhiva.api
+    deploy:
+      replicas: 3
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - exec node 'dist/bilheteiro.js'
+    depends_on:
+      montagem:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+  montagem:
+    networks:
+      - aplicacao
+    restart: no
+    build:
+      context: ./servidor
+      dockerfile: Dockerfile.malhiva.api
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - node dist/montagem.js
+    depends_on:
+      mysql:
+        condition: service_healthy
+  site:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./site
+      dockerfile: Dockerfile.malhiva.site
+    ports:
+      - 127.0.0.1:8090:80
+  mysql:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: app
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 --silent
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - mysql-dados:/var/lib/mysql
+  memcached:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: memcached:1.6-alpine
+  rabbitmq:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq
+    ports:
+      - 127.0.0.1:15672:15672
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test -s /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q
+          check_port_connectivity
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - rabbitmq-dados:/var/lib/rabbitmq
+networks:
+  aplicacao: {}
+volumes:
+  mysql-dados: {}
+  rabbitmq-dados: {}

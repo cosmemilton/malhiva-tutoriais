@@ -1,0 +1,12 @@
+services:
+  site:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile.malhiva.site
+    ports:
+      - 127.0.0.1:8080:80
+networks:
+  aplicacao: {}

@@ -1,0 +1,12 @@
+Malhiva | Antes de subir
+
+1. Extraia o ZIP inteiro em uma pasta.
+2. Forneça os arquivos para compilar:
+   - ./servidor/ (código do projeto)
+   - ./site/ (código do projeto)
+Copie .env.example para .env e preencha: MYSQL_ROOT_PASSWORD.
+O ZIP não inclui binários, código local nem o conteúdo dos caminhos referenciados.
+
+No terminal, na pasta do compose.yaml, com o Docker aberto:
+docker compose config -q
+docker compose up -d --build

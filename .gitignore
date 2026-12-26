@@ -1,0 +1,4 @@
+# vale para todas as pastas: senha nunca vai para o Git
+.env
+.DS_Store
+Thumbs.db

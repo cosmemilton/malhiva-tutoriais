@@ -1,0 +1,7 @@
+# segredos e o que os programas geram ficam fora do Git
+.env
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db

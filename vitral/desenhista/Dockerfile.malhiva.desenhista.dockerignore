@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+.venv
+__pycache__
+*.pem
+*.key
+target
+**/Dockerfile
+**/Dockerfile.*
+**/.dockerignore
+compose*.y*ml
+LEIA-ME-MALHIVA.txt
+*.malhiva
+tls/**/*.pem

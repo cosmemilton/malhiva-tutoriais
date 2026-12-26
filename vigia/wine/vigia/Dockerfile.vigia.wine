@@ -1,0 +1,9 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends wine wine64 && rm -rf /var/lib/apt/lists/*
+RUN useradd --uid 10001 --create-home app && install -d -o 10001 -g 10001 /data
+ENV HOME=/home/app WINEPREFIX=/home/app/.wine LANG=C.UTF-8 WINEARCH=win64
+WORKDIR /opt/app
+USER 10001:10001
+RUN wineboot --init && wineserver --wait
+COPY --chown=10001:10001 bin/ /opt/app/
+ENTRYPOINT ["wine","./Vigia.exe","Banco=postgres:5432","Malhiva=malhiva.com.br:443","GitHub=github.com:443"]

@@ -1,0 +1,238 @@
+:root {
+  --parede: #2b4e55;
+  --marfim: #f5eddb;
+  --alarme: #ff8a70;
+  --papel: #f1e8d1;
+  --tinta: #23384e;
+  --latao: conic-gradient(from 18deg, #8a6225, #e6c884 7%, #fff1c8 12%, #d3a856 21%, #8f6628 33%, #6d4c1c 43%,
+    #b98e44 53%, #f1d899 61%, #c79a4c 70%, #7d5922 84%, #a67c38 93%, #8a6225);
+  --d: min(224px, 42vw);
+  color-scheme: dark;
+  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  color: var(--marfim);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 90% at 50% 0, rgba(255, 255, 255, .1), transparent 60%),
+    linear-gradient(var(--parede), #203c43);
+  background-attachment: fixed;
+}
+
+/* o nome do navio, soldado na parede, com uma emenda rebitada embaixo */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding: 22px clamp(18px, 3.2vw, 52px) 34px;
+  background:
+    radial-gradient(circle at 50% 42%, #6f959b 0 1.6px, #36595f 2.6px 4px, rgba(0, 0, 0, .28) 4.6px, transparent 6px) 0 100% / 46px 22px repeat-x,
+    linear-gradient(rgba(0, 0, 0, .26), rgba(0, 0, 0, .26)) 0 calc(100% - 22px) / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)) 0 calc(100% - 21px) / 100% 1px no-repeat;
+}
+
+h1 {
+  font-size: clamp(46px, 5vw, 70px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: .02em;
+  text-shadow: 0 1px 0 #cfc6b0, 0 2px 0 #aba38f, 0 3px 0 #8b8474, 0 7px 12px rgba(0, 0, 0, .4);
+}
+
+#situacao { margin-top: 12px; font-size: 20px; line-height: 1.35; }
+
+/* a chapa de identificação */
+.chapa {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  min-width: 330px;
+  padding: 13px 40px 14px;
+  text-align: center;
+  color: #3a2709;
+  background: linear-gradient(168deg, #f3dda5, #cfa455 38%, #b88b40 62%, #dfbd74);
+  border-radius: 7px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 0 0 4px rgba(94, 63, 18, .16);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .4);
+}
+.chapa[hidden] { display: none; }
+.chapa strong { font-size: 25px; font-weight: 600; line-height: 1.15; }
+.chapa::before, .chapa::after, .placa::before, .placa::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(35deg, transparent 43%, #5d3f12 43% 57%, transparent 57%), radial-gradient(circle at 35% 30%, #fbe9b8, #a87c35);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .45);
+}
+.chapa::before, .placa::before { left: 12px; }
+.chapa::after, .placa::after { right: 12px; transform: rotate(70deg); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  align-items: start;
+  gap: clamp(20px, 3vw, 48px);
+  padding: 30px clamp(18px, 3.2vw, 52px) 48px;
+  overflow-x: clip;             /* a luz do alarme pode passar da borda */
+}
+
+#janelas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--d), 1fr));
+  gap: 34px 26px;
+}
+
+.janela { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
+
+/* a escotilha: aro de latão, borracha com os riscos das chamadas e o vidro */
+.escotilha {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: var(--latao);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .4), inset 0 2px 2px rgba(255, 255, 255, .55), inset 0 -3px 5px rgba(66, 40, 6, .7);
+}
+.escotilha::before {          /* a luz do alarme na parede */
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 88, 52, .62) 50%, rgba(255, 88, 52, .2) 61%, transparent 71%);
+  opacity: 0;
+  transition: opacity 1s;
+}
+.escotilha canvas { position: absolute; inset: 12%; width: 76%; height: 76%; border-radius: 50%; }
+.escotilha svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.borracha { fill: none; stroke: #14211f; stroke-width: 11; }
+.chamadas line { stroke: #f8f0dc; stroke-width: 1.7; stroke-linecap: round; }
+.chamadas .falhou { stroke: #ff5a3a; stroke-width: 2.6; }
+.brilho { fill: rgba(255, 255, 255, .2); filter: blur(1.2px); }
+.parafusos circle { fill: #c99e50; stroke: #5e4115; stroke-width: .8; }
+.parafusos path { stroke: #5e4115; stroke-width: 1.2; }
+
+.placa {
+  position: relative;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 6px 30px 7px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: #3a2709;
+  background: linear-gradient(170deg, #f0d99f, #c99d4e 55%, #dcb96f);
+  border-radius: 5px;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .6);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+.placa::before, .placa::after { width: 8px; height: 8px; top: calc(50% - 4px); }
+.placa::before { left: 10px; }
+.placa::after { right: 10px; }
+
+.resposta { margin-top: 10px; font-size: 17px; }
+.endereco { margin-top: 2px; font-size: 14px; color: #bcd0cf; overflow-wrap: anywhere; }
+
+.tempestade .escotilha::before { opacity: 1; animation: alarme 2.6s ease-in-out infinite alternate; }
+.tempestade .resposta { color: var(--alarme); font-weight: 600; }
+@keyframes alarme { from { opacity: .5; } }
+
+.tirar {
+  margin-top: 6px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--marfim);
+  background: none;
+  border: 1px solid rgba(245, 237, 219, .4);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+}
+.janela:hover .tirar, .tirar:focus-visible { opacity: 1; }
+@media (hover: none) { .tirar { opacity: 1; } }
+
+/* a janela fechada, que abre o formulário */
+.tampa { padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.tampa .escotilha { background: radial-gradient(circle at 38% 30%, #6f959b, #44696f 48%, #2f5259 72%); box-shadow: 0 10px 22px rgba(0, 0, 0, .38), inset 0 2px 2px rgba(255, 255, 255, .3), inset 0 -4px 8px rgba(0, 0, 0, .4); }
+.tampa .escotilha::before { display: none; }
+.tampa i { position: absolute; inset: 11%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0, 0, 0, .28), inset 0 2px 3px rgba(0, 0, 0, .3), 0 3px 0 rgba(255, 255, 255, .1); }
+.tampa i::before, .tampa i::after { content: ""; position: absolute; inset: 47% 26%; border-radius: 99px; background: linear-gradient(#a9c4c6, #6b9096); box-shadow: 0 3px 5px rgba(0, 0, 0, .4); }
+.tampa i::after { transform: rotate(90deg); }
+.tampa .placa { color: var(--marfim); background: linear-gradient(170deg, #5f858b, #41666d); text-shadow: 0 1px 1px rgba(0, 0, 0, .4); box-shadow: 0 3px 7px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.tampa .placa::before, .tampa .placa::after { background: linear-gradient(35deg, transparent 43%, #1f3a40 43% 57%, transparent 57%), radial-gradient(circle at 35% 30%, #b8d0d1, #5c8087); }
+.tampa:hover .escotilha { filter: brightness(1.12); }
+
+/* o diário: papel pautado, tinta azul e tinta vermelha */
+aside {
+  position: sticky;
+  top: 24px;
+  color: var(--tinta);
+  font-family: "Sitka Text", Georgia, "Times New Roman", serif;
+  background:
+    linear-gradient(90deg, transparent 98px, rgba(173, 47, 28, .38) 98px 99px, transparent 99px),
+    repeating-linear-gradient(transparent 0 33px, rgba(35, 80, 120, .17) 33px 34px) 0 68px,
+    var(--papel);
+  background-repeat: no-repeat;
+  border-radius: 3px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .4), 0 2px 3px rgba(0, 0, 0, .3);
+}
+aside h2 { height: 68px; padding: 20px 20px 0; font-size: 23px; font-weight: 600; line-height: 34px; background: var(--papel); border-bottom: 1px solid rgba(35, 80, 120, .17); }
+#linhas { font-variant-numeric: lining-nums tabular-nums; min-height: 306px; max-height: 476px; padding: 0; overflow: auto; list-style: none; font-size: 16px; line-height: 34px; scrollbar-width: thin; scrollbar-color: rgba(35, 56, 78, .35) transparent; }
+#linhas li { display: grid; grid-template-columns: 98px 1fr; }
+#linhas time { padding-left: 20px; color: #5a6a78; }
+#linhas .antiga time { font-size: 13px; }
+#linhas span { padding: 0 14px 0 13px; }
+#linhas .caiu span { color: #ab2d1a; }
+#linhas .chegou { animation: escrever .9s ease-out; }
+@keyframes escrever { from { background: rgba(214, 160, 60, .5); } }
+#banco { padding: 0 20px 0 111px; line-height: 34px; min-height: 34px; font-size: 14px; font-style: italic; font-variant-numeric: lining-nums; color: #5a6a78; border-top: 1px solid rgba(35, 80, 120, .17); background: var(--papel); }
+
+dialog {
+  width: min(400px, calc(100vw - 32px));
+  margin: auto;
+  padding: 26px 28px 24px;
+  color: var(--marfim);
+  background: linear-gradient(#36606a, #27474e);
+  border: 5px solid #c79a4c;
+  border-radius: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 2px 6px rgba(0, 0, 0, .4);
+}
+dialog::backdrop { background: rgba(9, 22, 26, .62); }
+dialog h2 { margin-bottom: 16px; font-size: 24px; font-weight: 600; }
+dialog label { display: block; margin-top: 12px; font-size: 16px; }
+dialog input { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; font: inherit; font-size: 18px; color: #1d2f3f; background: var(--papel); border: 0; border-radius: 5px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .3); }
+dialog input::placeholder { color: #7b8276; }
+.dica { margin-top: 8px; font-size: 14px; color: #c9dad8; }
+.erro { min-height: 20px; margin-top: 8px; font-size: 15px; color: #ffb09c; }
+dialog menu { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; padding: 0; }
+dialog button { padding: 9px 20px; font: inherit; font-size: 17px; font-weight: 600; color: var(--marfim); background: none; border: 1px solid rgba(245, 237, 219, .45); border-radius: 5px; cursor: pointer; }
+dialog button[type=submit] { color: #3a2709; background: linear-gradient(170deg, #f0d99f, #c99d4e 55%, #dcb96f); border-color: transparent; }
+
+:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+.tampa:focus-visible { outline: none; }
+.tampa:focus-visible .escotilha { outline: 3px solid #ffe08a; outline-offset: 4px; }
+
+@media (max-width: 980px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; }
+}
+@media (max-width: 560px) {
+  header { padding-bottom: 40px; }
+  .chapa { min-width: 0; width: 100%; }
+  #janelas { gap: 28px 12px; }
+  .placa { padding: 6px 24px 7px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,8 @@
+FROM node:24-alpine
+WORKDIR /app
+COPY [".","."]
+RUN npm ci
+RUN npm run build
+ENV NODE_ENV=production HOST=0.0.0.0 HOSTNAME=0.0.0.0 PORT=3000
+EXPOSE 3000
+CMD ["sh","-c","exec npm start"]

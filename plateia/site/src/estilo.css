@@ -1,0 +1,203 @@
+:root {
+  --noite: #0b1b18;
+  --mata: #13302a;
+  --linha: #2a5147;
+  --folha: #93b8a9;
+  --luar: #eef5e4;
+  --lume: #d9f25f;
+  color-scheme: dark;
+  font: 400 1rem/1.45 'Outfit Variable', system-ui, sans-serif;
+  color: var(--luar);
+  background: var(--noite);
+}
+
+* { box-sizing: border-box; margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--luar); outline-offset: 3px; }
+
+main {
+  min-height: 100vh;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 2.5vw, 2.75rem);
+  display: grid;
+  grid-template:
+    'bilheteria plateia bastidores' auto
+    'bilheteria fila bastidores' auto / 18rem minmax(0, 1fr) 15rem;
+  gap: 1.25rem clamp(1.5rem, 2.5vw, 3rem);
+  place-content: center stretch;
+  align-items: center;
+}
+
+/* Bilheteria: o espetáculo, o pedido e o ingresso */
+.bilheteria { grid-area: bilheteria; display: grid; gap: 1.5rem; align-content: start; min-height: 36.5rem; }
+.bilheteria header p { color: var(--folha); }
+h1 {
+  margin: 0.5rem 0 0.9rem;
+  font: 400 3rem/1 'Limelight', serif;
+  color: var(--lume);
+}
+h1 span { white-space: nowrap; }
+form { display: grid; }
+label { margin-bottom: 0.4rem; color: var(--folha); }
+input {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.5rem;
+  background: var(--mata);
+}
+button { cursor: pointer; }
+form button, .fila button {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  color: var(--noite);
+  background: var(--lume);
+  transition: background 0.2s, color 0.2s;
+}
+form button { margin-top: 0.8rem; }
+form button:hover, .fila button:hover { background: #ecff8c; }
+form button:disabled { color: var(--folha); background: var(--mata); cursor: default; }
+
+.recado { padding: 1rem 1.1rem; border-radius: 0.5rem; background: var(--mata); color: var(--folha); }
+.recado strong { display: block; font-weight: 600; color: var(--luar); }
+
+.ingresso {
+  --furo: 0.6rem;
+  display: grid;
+  grid-template-columns: 1fr 6.4rem;
+  color: #14211d;
+  background: var(--cor);
+  border-radius: 0.4rem;
+  mask:
+    radial-gradient(circle var(--furo) at calc(100% - 6.4rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--furo) at calc(100% - 6.4rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  animation: sair 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.ingresso > div { padding: 1.1rem; font-size: 0.875rem; }
+.ingresso h2 { font: 400 1.2rem/1.1 'Limelight', serif; }
+.ingresso .nome { margin: 0.9rem 0 0.1rem; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.canhoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-left: 2px dashed #14211d55;
+}
+.canhoto strong { font: 400 2.5rem/1.1 'Limelight', serif; }
+.ingresso .barras { grid-column: 1 / -1; display: flex; height: 3rem; padding-top: 0; }
+.barras i:nth-child(odd) { background: #14211d; }
+@keyframes sair { from { clip-path: inset(0 0 100% 0); translate: 0 -1rem; } to { clip-path: inset(0); } }
+
+/* Plateia: o palco e as poltronas */
+.plateia {
+  grid-area: plateia;
+  justify-self: center;
+  width: min(100%, (100vh - 14.5rem) / 0.78); /* em tela baixa, encolhe para a fila caber junto */
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 100 / 78;
+}
+.plateia svg { position: absolute; inset: 0; overflow: visible; }
+.plateia path { fill: var(--mata); stroke: var(--noite); stroke-width: 0.7; transition: fill 1.2s; }
+.plateia .acesa:nth-of-type(1) { fill: #a53b34; }
+.plateia .acesa:nth-of-type(2) { fill: #d65f3c; }
+.plateia .acesa:nth-of-type(3) { fill: #f58a4b; }
+.plateia .acesa:nth-of-type(4) { fill: #ffbb6b; }
+.plateia .acesa:nth-of-type(5) { fill: #ffe9ad; }
+.plateia text { font-size: 2.1px; text-anchor: middle; fill: var(--folha); }
+.plateia b {
+  position: absolute;
+  translate: -50% -50%;
+  rotate: none !important;
+  font-size: 1.7cqi;
+  font-weight: 400;
+  color: var(--folha);
+}
+.plateia button {
+  position: absolute;
+  width: 4.1cqi;
+  height: 4.1cqi;
+  padding: 0;
+  translate: -50% -50%;
+  border: 1px solid var(--linha);
+  border-radius: 38% 38% 50% 50%;
+  background: var(--mata);
+}
+.plateia button:not(:disabled):hover { background: var(--linha); }
+.plateia button[aria-pressed='true']:not(:disabled) { background: var(--luar); border-color: var(--luar); }
+.plateia .vendida { cursor: default; animation: acender 0.7s ease-out both; }
+@keyframes acender {
+  0% { background: var(--mata); border-color: var(--linha); }
+  35% { background: #fff; border-color: #fff; scale: 1.35; box-shadow: 0 0 4cqi var(--cor); }
+  100% {
+    background: var(--cor);
+    border-color: var(--cor);
+    box-shadow: 0 0 1.7cqi color-mix(in srgb, var(--cor) 55%, transparent);
+  }
+}
+
+/* Fila: quem está esperando, na porta do teatro */
+h2 { font-size: 1.05rem; font-weight: 600; }
+h2 small { margin-left: 0.35rem; font-size: 0.875rem; font-weight: 400; color: var(--folha); }
+.fila {
+  grid-area: fila;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+.fila p { grid-row: 2; color: var(--folha); }
+.fila strong { font-size: 1.5rem; font-weight: 600; color: var(--luar); }
+.fila .botoes { grid-area: 1 / 2 / 3; display: flex; gap: 0.6rem; }
+.fila .discreto { color: var(--luar); background: none; border: 1px solid var(--linha); }
+.fila .discreto:hover { background: var(--mata); }
+.pessoas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: start; gap: 4px; height: 3.2rem; margin-top: 0.8rem; }
+.pessoas i { width: 6px; height: 6px; border-radius: 50%; background: var(--luar); }
+
+/* Bastidores: o que acontece em cada contêiner */
+.bastidores { grid-area: bastidores; display: grid; gap: 1.4rem; align-content: start; min-height: 36.5rem; }
+.bastidores section { display: grid; gap: 0.6rem; }
+.bastidores section + section { padding-top: 1.3rem; border-top: 1px solid var(--linha); }
+.bastidores h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.bastidores dl { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; }
+.bastidores dt, .bastidores p { color: var(--folha); }
+.bastidores dd { text-align: right; }
+.bastidores .cor { display: flex; align-items: center; gap: 0.55rem; }
+.bastidores .cor::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 38% 38% 50% 50%;
+  background: var(--cor);
+}
+.bastidores .Memcached { --cor: var(--lume); }
+.bastidores .MySQL { --cor: var(--folha); }
+.leituras { display: flex; align-items: end; gap: 2px; height: 2.5rem; }
+.leituras i { flex: 0 1 4px; min-height: 2px; background: var(--cor); }
+
+.aviso {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  justify-self: center;
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.5rem;
+  color: #14211d;
+  background: #ffbb6b;
+}
+
+@media (max-width: 1100px) {
+  main { grid-template: 'bilheteria bastidores' 'plateia plateia' 'fila fila' / 1fr 1fr; align-items: start; row-gap: 2rem; }
+  .bilheteria, .bastidores { min-height: 0; }
+  .plateia { width: 100%; }
+}
+@media (max-width: 680px) {
+  main { grid-template: 'bilheteria' 'plateia' 'fila' 'bastidores' / minmax(0, 1fr); }
+  .fila .botoes { grid-area: 3 / 1 / 4 / -1; margin-top: 0.8rem; }
+  .fila .botoes button:last-child { flex: 1; }
+  .plateia b { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01s !important; animation-delay: 0s !important; transition: none !important; }
+}

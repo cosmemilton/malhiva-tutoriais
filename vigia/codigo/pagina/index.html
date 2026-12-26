@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vigia</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="vigia.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Vigia</h1>
+      <p id="situacao" role="status">Chamando os serviços…</p>
+    </div>
+    <div class="chapa" id="chapa" hidden>
+      <span>Programa de Windows a bordo de</span>
+      <strong id="navio"></strong>
+      <span id="enxerga"></span>
+    </div>
+  </header>
+
+  <main>
+    <section id="janelas" aria-label="Serviços vigiados">
+      <button class="janela tampa" id="abrir" type="button">
+        <span class="escotilha" aria-hidden="true"><i></i></span>
+        <span class="placa">Abrir outra janela</span>
+      </button>
+    </section>
+
+    <aside>
+      <h2>Diário de bordo</h2>
+      <ol id="linhas"></ol>
+      <p id="banco"></p>
+    </aside>
+  </main>
+
+  <dialog id="nova">
+    <form method="dialog">
+      <h2>Abrir outra janela</h2>
+      <label>Nome <input name="nome" maxlength="40" autocomplete="off" required></label>
+      <label>Endereço <input name="endereco" maxlength="200" autocomplete="off" spellcheck="false" placeholder="github.com ou postgres:5432" required></label>
+      <p class="dica">Pode colar o endereço de um site. Para um serviço, escreva também a porta.</p>
+      <p class="erro" role="alert"></p>
+      <menu>
+        <button type="button" value="cancelar">Cancelar</button>
+        <button type="submit">Vigiar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <template id="modelo">
+    <article class="janela">
+      <div class="escotilha" title="Cada risco em volta do vidro é uma chamada. Uma volta são 3 minutos.">
+        <canvas aria-hidden="true"></canvas>
+        <svg viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle class="borracha" r="79.5"/>
+          <g class="chamadas"></g>
+          <path class="brilho" d="M-66 -14 A67 67 0 0 1 -8 -66 A96 96 0 0 0 -66 -14Z"/>
+          <g class="parafusos"></g>
+        </svg>
+      </div>
+      <h3 class="placa"></h3>
+      <p class="resposta"></p>
+      <p class="endereco"></p>
+      <button class="tirar" type="button">Fechar janela</button>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# segredos e o que os programas geram ficam fora do Git
+.env
+target/
+__pycache__/
+.venv/
+*.log
+.DS_Store
+Thumbs.db

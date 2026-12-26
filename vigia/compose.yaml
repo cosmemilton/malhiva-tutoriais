@@ -1,0 +1,40 @@
+services:
+  vigia:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    platform: linux/amd64
+    init: true
+    build:
+      context: ./wine/vigia
+      dockerfile: Dockerfile.vigia.wine
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    ports:
+      - 127.0.0.1:8050:8050
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U app -d app
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - postgres-dados:/var/lib/postgresql/data
+networks:
+  aplicacao: {}
+volumes:
+  postgres-dados: {}

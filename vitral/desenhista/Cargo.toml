@@ -1,0 +1,10 @@
+[package]
+name = "desenhista"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+diesel = { version = "2", features = ["postgres"] }
+png = "0.18"
+redis = "1"
+signal-hook = "0.4"

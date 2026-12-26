@@ -1,0 +1,84 @@
+services:
+  api:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./api
+      dockerfile: Dockerfile.malhiva.api
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    ports:
+      - 127.0.0.1:8000:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  desenhista:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./desenhista
+      dockerfile: Dockerfile.malhiva.desenhista
+    deploy:
+      replicas: 3
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  docs:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: ./docs
+      dockerfile: Dockerfile.malhiva.docs
+    ports:
+      - 127.0.0.1:8080:80
+  postgres:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U app -d app
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 5s
+    volumes:
+      - postgres-dados:/var/lib/postgresql/data
+      - type: bind
+        source: ./banco/pedidos.sql
+        target: /docker-entrypoint-initdb.d/00-pedidos.sql
+        read_only: true
+        bind:
+          create_host_path: false
+  redis:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: redis:7-alpine
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli ping
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 5s
+networks:
+  aplicacao: {}
+volumes:
+  postgres-dados: {}

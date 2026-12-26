@@ -1,0 +1,5 @@
+# segredos e sobras do sistema ficam fora do Git
+.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,241 @@
+:root {
+    --papel: #fbf6ec;
+    --linha: #e6ddcb;
+    --margem: #f3a08e;
+    --tinta: #231d17;
+    --tomate: #ee4b2f;
+    --tomate-escuro: #c9381d;
+    --creme: #fff3df;
+    --passo: 4rem;       /* altura de uma linha da folha */
+    --texto: 9rem;       /* onde o texto começa, depois da margem */
+    --borda: 3.5rem;     /* respiro à direita */
+    --serifa: "Sitka Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sem-serifa: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+/* Troca suave entre uma página e outra, sem JavaScript. */
+@view-transition { navigation: auto; }
+
+body {
+    display: grid;
+    grid-template-columns: clamp(20rem, 27.1vw, 26rem) 1fr;
+    min-height: 100vh;
+    background: var(--tomate);
+    color: var(--tinta);
+    font-family: var(--sem-serifa);
+}
+
+/* ---------- capa: o dia e o progresso ---------- */
+.capa {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100vh;
+    padding: 2.25rem 2rem;
+    background: radial-gradient(circle at 30% 12%, #ff7350, transparent 60%), var(--tomate);
+    color: var(--creme);
+}
+
+.marca {
+    align-self: flex-start;
+    color: inherit;
+    font: 700 2.1rem/1 var(--serifa);
+    letter-spacing: -.02em;
+    text-decoration: none;
+}
+
+.dia { position: relative; width: 17.5rem; aspect-ratio: 1; }
+.dia svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.dia circle { fill: none; stroke: #ffffff33; stroke-width: 7; }
+.dia .feito { stroke: var(--creme); stroke-linecap: round; }
+
+.dia time {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.dia strong { font: 700 7.6rem/.95 var(--serifa); letter-spacing: -.04em; }
+
+.placar { font-size: 1.05rem; line-height: 1.5; text-align: center; }
+.placar b { display: block; font: 700 1.7rem/1.25 var(--serifa); }
+
+/* ---------- folha pautada ---------- */
+.folha {
+    padding: calc(var(--passo) / 2) var(--borda) var(--passo) 0;
+    border-radius: 1.4rem 0 0 1.4rem;
+    box-shadow: -1.2rem 0 3rem #7a1c0a55;
+    background:
+        /* furos */
+        radial-gradient(circle at 2.1rem 50%, var(--tomate-escuro) .5rem, transparent .54rem) 0 0 / 100% calc(var(--passo) * 2),
+        /* margem */
+        linear-gradient(90deg, transparent 7.35rem, var(--margem) 7.35rem 7.46rem, transparent 7.46rem),
+        /* linhas */
+        linear-gradient(transparent calc(100% - 1px), var(--linha) 0) 0 calc(var(--passo) / 2) / 100% var(--passo),
+        var(--papel);
+}
+
+.folha h1 {
+    padding-left: var(--texto);
+    font: 700 3.1rem/var(--passo) var(--serifa);
+    letter-spacing: -.025em;
+}
+.folha h1 em { color: var(--tomate); font-style: normal; }
+.folha h1 .etiqueta { margin-left: .6rem; font-size: 1.05rem; letter-spacing: 0; }
+
+/* ---------- linha de escrever ---------- */
+.nova {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--passo);
+    margin-right: calc(var(--borda) * -1);
+    padding: 0 var(--borda) 0 var(--texto);
+}
+.nova::before { content: "+"; position: absolute; left: 4.36rem; top: .72rem; color: var(--tomate); font: 400 2.2rem/1 var(--sem-serifa); }
+.nova:focus-within { box-shadow: 0 2px 0 var(--tomate); }
+
+.nova input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    caret-color: var(--tomate);
+    text-overflow: ellipsis;
+    font: 400 1.5rem/1 var(--serifa);
+}
+.nova input::placeholder { color: #a99d8b; }
+
+.nova button {
+    padding: .6rem 1.25rem .68rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--tinta);
+    color: var(--papel);
+    font: 600 .98rem/1 var(--sem-serifa);
+    cursor: pointer;
+}
+.nova button:hover { background: var(--tomate); }
+
+.aviso { color: var(--tomate-escuro); font-weight: 600; }
+
+/* ---------- tarefas: cada linha de texto ocupa uma linha da folha ---------- */
+.lista { padding: 0; list-style: none; }
+
+.tarefa { position: relative; display: flex; padding-left: var(--texto); }
+.tarefa form { display: contents; }
+
+.titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 400 1.5rem/var(--passo) var(--serifa); }
+.titulo span { background: linear-gradient(var(--tomate), var(--tomate)) 0 58% / 0 2px no-repeat; }
+.feita .titulo { color: #a3988a; }
+.feita .titulo span { background-size: 100% 2px; }
+
+.marcar {
+    position: absolute;
+    top: calc((var(--passo) - 1.95rem) / 2);
+    left: 4.2rem;
+    display: grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    padding: 0;
+    border: 2px solid #b9ad9a;
+    border-radius: 50%;
+    background: var(--papel);
+    color: transparent;
+    cursor: pointer;
+    transition: .2s;
+}
+.marcar svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.marcar:hover { border-color: var(--tomate); color: var(--tomate); }
+.feita .marcar { border-color: var(--tomate); background: var(--tomate); color: #fff; }
+
+.etiqueta {
+    display: inline-block;
+    margin-left: .15rem;
+    padding: .22rem .7rem .3rem;
+    border-radius: 1rem;
+    background: hsl(var(--matiz) 62% 87%);
+    color: hsl(var(--matiz) 60% 25%);
+    font: 600 .88rem/1.25 var(--sem-serifa);
+    text-decoration: none;
+    vertical-align: middle;
+}
+.etiqueta:hover { background: hsl(var(--matiz) 62% 79%); }
+.feita .etiqueta { opacity: .55; }
+
+.tirar {
+    flex: none;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: calc((var(--passo) - 2.2rem) / 2) 0 0 .6rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #857a6a;
+    font: 400 1.5rem/1 var(--sem-serifa);
+    cursor: pointer;
+    opacity: 0;
+}
+.tarefa:hover .tirar, .tirar:focus-visible { opacity: 1; }
+.tirar:hover { background: #f7dcd3; color: var(--tomate-escuro); }
+
+.dia strong, .placar b, .folha h1, .nova input, .titulo { font-variant-numeric: lining-nums; }
+
+:focus-visible { outline: 3px solid var(--tomate); outline-offset: 3px; }
+
+/* A tarefa que acabou de mudar: marca-texto na nova, risco na concluída. */
+.agora:not(.feita) .titulo span { animation: marca-texto 1.6s ease-out; }
+.agora.feita .titulo span { animation: riscar .5s .15s ease-in-out backwards; }
+@keyframes marca-texto { from { background-color: #ffdf7e; } }
+@keyframes riscar { from { background-size: 0 2px; } }
+
+/* ---------- telas pequenas ---------- */
+@media (max-width: 68rem) {
+    :root { --texto: 4.2rem; --borda: 1rem; }
+
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+
+    .capa { position: static; flex-direction: row; height: auto; padding: 1.25rem 1.5rem; }
+    .marca { align-self: center; }
+    .dia { width: 5.4rem; }
+    .dia span { display: none; }
+    .dia strong { font-size: 2.3rem; }
+    .placar { font-size: .9rem; }
+    .placar b { font-size: 1.3rem; }
+
+    .folha {
+        border-radius: 1.4rem 1.4rem 0 0;
+        background:
+            linear-gradient(90deg, transparent 3.6rem, var(--margem) 3.6rem 3.68rem, transparent 3.68rem),
+            linear-gradient(transparent calc(100% - 1px), var(--linha) 0) 0 calc(var(--passo) / 2) / 100% var(--passo),
+            var(--papel);
+    }
+    .folha h1 { font-size: 2.3rem; }
+
+    .nova::before { left: 1.1rem; }
+    .nova input, .titulo { font-size: 1.2rem; }
+    .nova input::placeholder { font-size: min(1.2rem, 3.9vw); }
+    .nova button { display: none; }
+    .marcar { left: .85rem; }
+    .tirar { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    @view-transition { navigation: none; }
+}

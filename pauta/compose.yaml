@@ -1,0 +1,39 @@
+services:
+  app:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile.malhiva.app
+    environment:
+      DB_HOST: mongo
+      DB_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?defina MONGO_INITDB_ROOT_PASSWORD}
+      APP_KEY: ${APP_KEY:?defina APP_KEY}
+    ports:
+      - 127.0.0.1:8080:80
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    networks:
+      - aplicacao
+    restart: unless-stopped
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?defina MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "mongosh --quiet --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)'"
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 5s
+    volumes:
+      - mongo-dados:/data/db
+networks:
+  aplicacao: {}
+volumes:
+  mongo-dados: {}
